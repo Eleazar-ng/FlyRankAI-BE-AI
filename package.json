@@ -1,0 +1,19 @@
+{
+  "name": "week-2---assignment-1",
+  "version": "1.0.0",
+  "description": "Flyrank AI CRUD API assignment 1 for week 2",
+  "keywords": [
+    "Crud",
+    "api"
+  ],
+  "license": "ISC",
+  "author": "Eleazar",
+  "type": "module",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
