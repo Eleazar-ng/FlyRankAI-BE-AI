@@ -69,6 +69,64 @@ app.post('/tasks', (req, res) => {
   return res.status(201).json(newTask)
 });
 
+// Update Task endpoint -  Stage 4
+app.put("/tasks/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const {title, done} = req.body;
+
+  const task = TASKS.find((task) => task.id == id)
+  if(!task){
+    return res.status(404).json({
+      "error": `Task ${id} not found`
+    });
+  }
+
+  if(title == undefined && done == undefined){
+      return res.status(400).json({
+      "error": `Title & Done are missing. Requires at least one of them.`
+    });
+  }
+
+  if(title != undefined){
+    if(title.length == 0){
+      return res.status(400).json({
+        "error": "Title is empty"
+      })
+    }else{
+      task.title = title;
+    }
+  }
+
+    
+  if(done != undefined){
+    if(![true,false].includes(done)){
+      return res.status(400).json({
+        "error": "Invalid value entered for done. Expected boolean values: true or false"
+      })
+    } else {
+      task.done = done
+    }
+  }
+
+  return res.status(200).json(task)
+})
+
+// Delete Task endpoint -  Stage 4
+app.delete("/tasks/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const task = TASKS.find((task) => task.id == id)
+  if(!task){
+    return res.status(404).json({
+      "error": `Task ${id} not found`
+    });
+  }
+
+  const taskIndex = TASKS.findIndex(task => task.id === id)
+  TASKS.splice(taskIndex,1);
+
+  return res.status(204).json();
+})
+
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });
