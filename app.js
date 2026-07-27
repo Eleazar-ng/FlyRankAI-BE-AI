@@ -3,6 +3,9 @@ import express from 'express';
 const app = express();
 const port = 3000;
 
+// To parse JSON request body
+app.use(express.json());
+
 // Tasks
 const TASKS = [
   { id: 1, title: 'Do Laundries', done: false },
@@ -42,6 +45,28 @@ app.get('/tasks/:id', (req, res) => {
   }
 
   return res.json(task);
+});
+
+// Create Task endpoint - Stage 3
+app.post('/tasks', (req, res) => {
+  const {title} = req.body;
+
+  if(title == undefined || title.length == 0){
+    return res.status(400).json({
+      "error": "Title is missing or empty"
+    })
+  }
+
+  const indexes = TASKS.map((task) => task.id);
+  const max = Math.max(...indexes);
+  let newTask = {
+    id: max + 1,
+    title,
+    done: false
+  }
+
+  TASKS.push(newTask)
+  return res.status(201).json(newTask)
 });
 
 app.listen(port, () => {
