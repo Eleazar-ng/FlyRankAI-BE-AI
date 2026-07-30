@@ -1,10 +1,15 @@
 import express from 'express';
+import swaggerUi from 'swagger-ui-express';
+import swaggerDocument from './openapi.json' with { type: "json" };
 
 const app = express();
 const port = 3000;
 
 // To parse JSON request body
 app.use(express.json());
+
+// Serve the interactive Swagger UI API documentation
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 // Tasks
 const TASKS = [
