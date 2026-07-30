@@ -9,7 +9,7 @@ const port = 3000;
 app.use(express.json());
 
 // Serve the interactive Swagger UI API documentation
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 // Tasks
 const TASKS = [

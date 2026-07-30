@@ -94,7 +94,6 @@
         }
       ],
       "get": {
-        "tags": "Tasks",
         "summary": "Get one task by ID",
         "operationId": "getTaskById",
         "responses": {
