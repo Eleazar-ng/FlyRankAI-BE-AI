@@ -75,20 +75,27 @@ app.get('/health', (req, res) => {
 
 // Tasks endpoint - Stage 2
 app.get('/tasks', (req, res) => {
-  res.json(TASKS);
+  const tasks = db.prepare('SELECT * FROM tasks').all();
+
+  const formattedTasks = tasks.map(task => ({
+      ...task,
+      done: Boolean(task.done)
+    }));
+
+    res.json(formattedTasks);
 });
 
 // Per Task endpoint - Stage 2
 app.get('/tasks/:id', (req, res) => {
   const id = Number(req.params.id);
-  const task = TASKS.find((task) => task.id == id)
+  const task = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
   if(!task){
     return res.status(404).json({
-      "error": `Task ${id} not found`
+      "error": `Task not found`
     });
   }
 
-  return res.json(task);
+  return res.json({...task, done: Boolean(task.done) });
 });
 
 // Create Task endpoint - Stage 3
