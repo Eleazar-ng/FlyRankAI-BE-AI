@@ -108,16 +108,12 @@ app.post('/tasks', (req, res) => {
     })
   }
 
-  const indexes = TASKS.map((task) => task.id);
-  const max = Math.max(...indexes);
-  let newTask = {
-    id: max + 1,
-    title,
-    done: false
-  }
+  const insert = db.prepare('INSERT INTO tasks (title) VALUES (?)');
+  const result = insert.run(title)
 
-  TASKS.push(newTask)
-  return res.status(201).json(newTask)
+  const newTask = db.prepare('SELECT * FROM tasks WHERE id = ?').get(result.lastInsertRowid);
+  
+  return res.status(201).json({...newTask, done: Boolean(newTask.done)})
 });
 
 // Update Task endpoint -  Stage 4
