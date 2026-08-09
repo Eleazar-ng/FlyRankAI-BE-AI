@@ -1,10 +1,49 @@
 import express from 'express';
 import swaggerUi from 'swagger-ui-express';
 import swaggerDocument from './openapi.json' with { type: "json" };
+import Database from 'better-sqlite3';
 
 const app = express();
 const port = 3000;
 
+// Initialize Database
+const db = new Database('tasks.db');
+
+function initDBTable() {
+  // Create table
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS tasks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      done BOOLEAN NOT NULL DEFAULT 0
+    )
+  `);
+
+  // Check current count
+  const { count } = db.prepare('SELECT COUNT(*) as count FROM tasks').get();
+
+  if (count === 0) {
+    const insert = db.prepare('INSERT INTO tasks (title, done) VALUES (?, ?)');
+
+    const seedData = [
+      ['Do Laundries', 0],
+      ['Do Devotion', 1],
+      ['Pepare Workstation',0]
+    ];
+
+    // Use a transaction for fast batch insertion
+    const insertMany = db.transaction((tasks) => {
+      for (const task of tasks) {
+        insert.run(...task);
+      }
+    });
+
+    insertMany(seedData);
+    console.log('Database initialized with 3 default records.');
+  }
+}
+
+initDBTable();
 // To parse JSON request body
 app.use(express.json());
 
