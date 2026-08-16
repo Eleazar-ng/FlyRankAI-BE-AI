@@ -112,19 +112,19 @@ app.post('/tasks', (req, res) => {
   const result = insert.run(title)
 
   const newTask = db.prepare('SELECT * FROM tasks WHERE id = ?').get(result.lastInsertRowid);
-  
+
   return res.status(201).json({...newTask, done: Boolean(newTask.done)})
 });
 
 // Update Task endpoint -  Stage 4
 app.put("/tasks/:id", (req, res) => {
   const id = Number(req.params.id);
-  const {title, done} = req.body;
+  let {title, done} = req.body;
 
-  const task = TASKS.find((task) => task.id == id)
+  const task = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
   if(!task){
     return res.status(404).json({
-      "error": `Task ${id} not found`
+      "error": `Task not found`
     });
   }
 
@@ -139,38 +139,38 @@ app.put("/tasks/:id", (req, res) => {
       return res.status(400).json({
         "error": "Title is empty"
       })
-    }else{
-      task.title = title;
     }
   }
 
-    
   if(done != undefined){
     if(![true,false].includes(done)){
       return res.status(400).json({
         "error": "Invalid value entered for done. Expected boolean values: true or false"
       })
-    } else {
-      task.done = done
     }
   }
 
-  return res.status(200).json(task)
+  title = title ?? task.title
+  done = done != undefined ? +done : task.done
+
+  const result = db.prepare('UPDATE tasks SET title = ?, done = ? WHERE id = ?').run(title, done, id);
+
+  const updatedTask = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
+
+  return res.json({...updatedTask, done: Boolean(updatedTask.done) });
 })
 
 // Delete Task endpoint -  Stage 4
 app.delete("/tasks/:id", (req, res) => {
   const id = Number(req.params.id);
-  const task = TASKS.find((task) => task.id == id)
+  const task = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
   if(!task){
     return res.status(404).json({
       "error": `Task ${id} not found`
     });
   }
 
-  const taskIndex = TASKS.findIndex(task => task.id === id)
-  TASKS.splice(taskIndex,1);
-
+  db.prepare('DELETE FROM tasks WHERE id = ?').run(id);
   return res.status(204).json();
 })
 
