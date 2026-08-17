@@ -75,8 +75,22 @@ app.get('/health', (req, res) => {
 
 // Tasks endpoint - Stage 2
 app.get('/tasks', (req, res) => {
-  const tasks = db.prepare('SELECT * FROM tasks').all();
+  let {done} = req.query;
+  let tasks
 
+  if(done == undefined){
+    tasks = db.prepare('SELECT * FROM tasks').all();
+  }else{
+    if(!["true","false"].includes(done)){
+      return res.status(400).json({
+        "error": "Invalid value entered for done. Expected boolean values: true or false"
+      })
+    }
+
+    done = done == "true" ? 1 : 0
+    tasks = db.prepare('SELECT * FROM tasks WHERE done = ?').all(done);
+  }
+  
   const formattedTasks = tasks.map(task => ({
       ...task,
       done: Boolean(task.done)
