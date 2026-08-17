@@ -13,7 +13,7 @@ npm install
 Start the server:
 
 ```bash
-npm start
+node app
 ```
 
 The API runs at `http://localhost:3000`.
@@ -187,4 +187,91 @@ Empty body — success, nothing to return.
 
 ```bash
 curl -X DELETE http://localhost:3000/tasks/1
+```
+
+## FAQ
+
+### Why was SQLite chosen?
+* **Zero Configuration:** SQLite is a serverless, file-based database that runs locally without needing a separate database service (like PostgreSQL or MySQL) setup or managed.
+* **Lightweight & Fast:** Ideal for local development, small-to-medium applications, and rapid prototyping.
+* **Portability:** The entire database lives in a single file, making it easy to back up, transfer, and commit within the repository structure.
+
+### Where is the database file stored?
+The SQLite database file is stored locally in the root directory:
+
+```text
+./tasks.db
+```
+
+## How to Start the Express.js Application
+
+This guide provides step-by-step instructions on how to set up, configure, and run the application.
+
+### 📋 Prerequisites
+
+Before starting, ensure you have the following software installed on your machine:
+
+- **Node.js**: `v18.0.0` or higher
+- **npm**: `v9.0.0` or higher (comes bundled with Node.js)
+
+To verify your local installation, run:
+
+```bash
+node -v
+npm -v
+```
+
+---
+
+### 1. Clone or Download the Repository
+
+If using Git, clone the project repository to your local computer:
+
+```bash
+git clone https://github.com/Eleazar-ng/FlyRankAI-BE-AI.git
+```
+
+---
+
+### 2. Install Project Dependencies
+
+Run `npm install` to install Express, SQLite3 driver (`sqlite3` / `better-sqlite3`), dotenv, and other required npm packages:
+
+```bash
+npm install
+```
+
+---
+
+### 3. Launch the Application
+
+```bash
+node app.js
+```
+
+---
+
+### 🌐 Verifying the Installation
+
+Once the application is running, you will see output similar to:
+
+```text
+[Server] Express app running on http://localhost:3000
+[Database] Connected to SQLite database at ./tasks.db
+```
+
+Test the setup by sending a GET request to the API status endpoint:
+
+```bash
+curl http://localhost:3000
+```
+
+Or open `http://localhost:3000` directly in your browser.
+
+## Database Viewer Screenshot
+![Database viewer screenshot](SQLviewer.png)
+
+### SQL Query Example
+```text
+SELECT * FROM tasks;
 ```
